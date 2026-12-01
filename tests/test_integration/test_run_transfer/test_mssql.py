@@ -114,7 +114,7 @@ async def test_run_transfer_postgres_to_mssql_with_full_strategy(
 
     reader = DBReader(
         connection=mssql,
-        table="dbo.target_table",
+        source="dbo.target_table",
     )
     df = reader.run()
 
@@ -150,7 +150,7 @@ async def test_run_transfer_postgres_to_mssql_mixed_naming_with_full_strategy(
 
     reader = DBReader(
         connection=mssql,
-        table="dbo.target_table",
+        source="dbo.target_table",
     )
     df = reader.run()
 
@@ -198,7 +198,7 @@ async def test_run_transfer_postgres_to_mssql_with_incremental_strategy(
 
     reader = DBReader(
         connection=mssql,
-        table="dbo.target_table",
+        source="dbo.target_table",
     )
     df = reader.run()
 
@@ -253,7 +253,7 @@ async def test_run_transfer_mssql_to_postgres_with_full_strategy(
 
     reader = DBReader(
         connection=postgres,
-        table="public.target_table",
+        source="public.target_table",
     )
     df = reader.run()
 
@@ -289,7 +289,7 @@ async def test_run_transfer_mssql_to_postgres_mixed_naming_with_full_strategy(
 
     reader = DBReader(
         connection=postgres,
-        table="public.target_table",
+        source="public.target_table",
     )
     df = reader.run()
 
@@ -337,7 +337,7 @@ async def test_run_transfer_mssql_to_postgres_with_incremental_strategy(
 
     reader = DBReader(
         connection=postgres,
-        table="public.target_table",
+        source="public.target_table",
     )
     df = reader.run()
 

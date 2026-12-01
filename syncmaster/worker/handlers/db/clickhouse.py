@@ -85,7 +85,7 @@ class ClickhouseHandler(DBHandler):
 
         writer = DBWriter(
             connection=self.connection,
-            table=self.transfer_dto.table_name,
+            target=self.transfer_dto.table_name,
             options=self.transfer_dto.options,
         )
         return writer.run(df=normalized_df)

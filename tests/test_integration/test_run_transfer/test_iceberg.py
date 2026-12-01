@@ -116,7 +116,7 @@ async def test_run_transfer_postgres_to_iceberg_rest_s3_with_full_strategy(
 
     reader = DBReader(
         connection=iceberg,
-        table="default.target_table",
+        source="default.target_table",
     )
     df = reader.run()
 
@@ -156,7 +156,7 @@ async def test_run_transfer_postgres_to_iceberg_rest_s3_mixed_naming_with_full_s
 
     reader = DBReader(
         connection=iceberg,
-        table="default.target_table",
+        source="default.target_table",
     )
     df = reader.run()
 
@@ -201,7 +201,7 @@ async def test_run_transfer_postgres_to_iceberg_rest_s3_with_incremental_strateg
 
     reader = DBReader(
         connection=iceberg,
-        table="default.target_table",
+        source="default.target_table",
     )
     df = reader.run()
 
@@ -265,7 +265,7 @@ async def test_run_transfer_iceberg_rest_s3_to_postgres_with_full_strategy(
 
     reader = DBReader(
         connection=postgres,
-        table="public.target_table",
+        source="public.target_table",
     )
     df = reader.run()
 
@@ -305,7 +305,7 @@ async def test_run_transfer_iceberg_rest_s3_to_postgres_mixes_naming_with_full_s
 
     reader = DBReader(
         connection=postgres,
-        table="public.target_table",
+        source="public.target_table",
     )
     df = reader.run()
 
@@ -349,7 +349,7 @@ async def test_run_transfer_iceberg_rest_s3_to_postgres_with_incremental_strateg
 
     reader = DBReader(
         connection=postgres,
-        table="public.target_table",
+        source="public.target_table",
     )
     df = reader.run()
 

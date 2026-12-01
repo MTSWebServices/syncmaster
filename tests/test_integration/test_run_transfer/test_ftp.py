@@ -174,7 +174,7 @@ async def test_run_transfer_ftp_to_postgres_with_full_strategy(
 
     reader = DBReader(
         connection=postgres,
-        table="public.target_table",
+        source="public.target_table",
     )
     df = reader.run()
 
@@ -216,7 +216,7 @@ async def test_run_transfer_ftp_to_postgres_with_incremental_strategy(
 
     reader = DBReader(
         connection=postgres,
-        table="public.target_table",
+        source="public.target_table",
     )
     df = reader.run()
 
@@ -286,7 +286,7 @@ async def test_run_transfer_ftp_to_postgres_with_different_strategies(
 
     reader = DBReader(
         connection=postgres,
-        table="public.target_table",
+        source="public.target_table",
     )
     df = reader.run()
     df, init_df = cast_dataframe_types(df, init_df)

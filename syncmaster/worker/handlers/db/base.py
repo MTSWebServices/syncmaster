@@ -57,7 +57,7 @@ class DBHandler(Handler):
 
         reader = DBReader(
             connection=self.connection,
-            table=self.transfer_dto.table_name,
+            source=self.transfer_dto.table_name,
             where=self._get_rows_filter_expression(),
             columns=self._get_columns_filter_expressions(),
             **reader_params,
@@ -78,7 +78,7 @@ class DBHandler(Handler):
 
         writer = DBWriter(
             connection=self.connection,
-            table=self.transfer_dto.table_name,
+            target=self.transfer_dto.table_name,
             options=self.transfer_dto.options,
         )
         return writer.run(df=self._normalize_column_names(df))

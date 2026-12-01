@@ -112,7 +112,7 @@ async def test_run_transfer_postgres_to_oracle_with_full_strategy(
 
     reader = DBReader(
         connection=oracle,
-        table=f"{oracle.user}.target_table",
+        source=f"{oracle.user}.target_table",
     )
     df = reader.run()
 
@@ -147,7 +147,7 @@ async def test_run_transfer_postgres_to_oracle_mixed_naming_with_full_strategy(
 
     reader = DBReader(
         connection=oracle,
-        table=f"{oracle.user}.target_table",
+        source=f"{oracle.user}.target_table",
     )
     df = reader.run()
 
@@ -186,7 +186,7 @@ async def test_run_transfer_postgres_to_oracle_with_incremental_strategy(
 
     reader = DBReader(
         connection=oracle,
-        table=f"{oracle.user}.target_table",
+        source=f"{oracle.user}.target_table",
     )
     df = reader.run()
 
@@ -239,7 +239,7 @@ async def test_run_transfer_oracle_to_postgres_with_full_strategy(
 
     reader = DBReader(
         connection=postgres,
-        table="public.target_table",
+        source="public.target_table",
     )
     df = reader.run()
 
@@ -274,7 +274,7 @@ async def test_run_transfer_oracle_to_postgres_mixed_naming_with_full_strategy(
 
     reader = DBReader(
         connection=postgres,
-        table="public.target_table",
+        source="public.target_table",
     )
     df = reader.run()
 
@@ -313,7 +313,7 @@ async def test_run_transfer_oracle_to_postgres_with_incremental_strategy(
 
     reader = DBReader(
         connection=postgres,
-        table="public.target_table",
+        source="public.target_table",
     )
     df = reader.run()
 
