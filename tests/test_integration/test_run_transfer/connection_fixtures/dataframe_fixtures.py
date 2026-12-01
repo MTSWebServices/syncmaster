@@ -35,17 +35,13 @@ def init_df(spark: SparkSession) -> DataFrame:
 
 
 @pytest.fixture
-def init_df_with_mixed_column_naming(spark: SparkSession) -> DataFrame:
-    df_schema = StructType(
-        [
-            StructField("Id", IntegerType()),
-            StructField("Phone Number", StringType()),
-            StructField("region", StringType()),
-            StructField("NUMBER", IntegerType()),
-            StructField("birth_DATE", DateType()),
-            StructField("Registered At", TimestampType()),
-            StructField("account_balance", DoubleType()),
-        ],
+def init_df_with_mixed_column_naming(init_df: DataFrame) -> DataFrame:
+    return init_df.select(
+        init_df.ID.alias("Id"),
+        init_df.PHONE_NUMBER.alias("Phone Number"),
+        init_df.REGION.alias("region"),
+        init_df.NUMBER.alias("NUMBER"),
+        init_df.BIRTH_DATE.alias("birth_DATE"),
+        init_df.REGISTERED_AT.alias("Registered At"),
+        init_df.ACCOUNT_BALANCE.alias("account_balance"),
     )
-
-    return spark.createDataFrame(data, schema=df_schema)
