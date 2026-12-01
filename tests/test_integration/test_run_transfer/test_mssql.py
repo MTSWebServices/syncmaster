@@ -164,9 +164,7 @@ async def test_run_transfer_postgres_to_mssql_mixed_naming_with_full_strategy(
         date_trunc("second", col("Registered At")),
     )
 
-    for field in init_df_with_mixed_column_naming.schema:
-        df = df.withColumn(field.name, df[field.name].cast(field.dataType))
-
+    df, init_df_with_mixed_column_naming = cast_dataframe_types(df, init_df_with_mixed_column_naming)
     assert df.sort("ID").collect() == init_df_with_mixed_column_naming.sort("ID").collect()
 
 
@@ -302,9 +300,7 @@ async def test_run_transfer_mssql_to_postgres_mixed_naming_with_full_strategy(
         "Registered At",
         date_trunc("second", col("Registered At")),
     )
-
-    for field in init_df_with_mixed_column_naming.schema:
-        df = df.withColumn(field.name, df[field.name].cast(field.dataType))
+    df, init_df_with_mixed_column_naming = cast_dataframe_types(df, init_df_with_mixed_column_naming)
 
     assert df.sort("ID").collect() == init_df_with_mixed_column_naming.sort("ID").collect()
 
