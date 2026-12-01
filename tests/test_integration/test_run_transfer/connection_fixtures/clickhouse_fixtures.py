@@ -67,10 +67,10 @@ def prepare_clickhouse(
         spark=spark,
     ).check()
     with suppress(Exception):
-        onetl_conn.execute(f"DROP TABLE {clickhouse.user}.source_table")
+        onetl_conn.execute(f"DROP TABLE IF EXISTS {clickhouse.user}.source_table")
 
     with suppress(Exception):
-        onetl_conn.execute(f"DROP TABLE {clickhouse.user}.target_table")
+        onetl_conn.execute(f"DROP TABLE IF EXISTS {clickhouse.user}.target_table")
 
     def fill_with_data(df: DataFrame):
         logger.info("START PREPARE CLICKHOUSE")
@@ -85,10 +85,10 @@ def prepare_clickhouse(
     yield onetl_conn, fill_with_data
 
     with suppress(Exception):
-        onetl_conn.execute(f"DROP TABLE {clickhouse.user}.source_table")
+        onetl_conn.execute(f"DROP TABLE IF EXISTS {clickhouse.user}.source_table")
 
     with suppress(Exception):
-        onetl_conn.execute(f"DROP TABLE {clickhouse.user}.target_table")
+        onetl_conn.execute(f"DROP TABLE IF EXISTS {clickhouse.user}.target_table")
 
 
 @pytest_asyncio.fixture

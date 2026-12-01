@@ -67,10 +67,10 @@ def prepare_oracle(
     ).check()
 
     with suppress(Exception):
-        onetl_conn.execute(f"DROP TABLE {oracle.user}.source_table")
+        onetl_conn.execute(f"DROP TABLE IF EXISTS {oracle.user}.source_table")
 
     with suppress(Exception):
-        onetl_conn.execute(f"DROP TABLE {oracle.user}.target_table")
+        onetl_conn.execute(f"DROP TABLE IF EXISTS {oracle.user}.target_table")
 
     def fill_with_data(df: DataFrame):
         logger.info("START PREPARE ORACLE")
@@ -85,10 +85,10 @@ def prepare_oracle(
     yield onetl_conn, fill_with_data
 
     with suppress(Exception):
-        onetl_conn.execute(f"DROP TABLE {oracle.user}.source_table")
+        onetl_conn.execute(f"DROP TABLE IF EXISTS {oracle.user}.source_table")
 
     with suppress(Exception):
-        onetl_conn.execute(f"DROP TABLE {oracle.user}.target_table")
+        onetl_conn.execute(f"DROP TABLE IF EXISTS {oracle.user}.target_table")
 
 
 @pytest_asyncio.fixture

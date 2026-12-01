@@ -64,10 +64,10 @@ def prepare_mssql(
         spark=spark,
     ).check()
     with suppress(Exception):
-        onetl_conn.execute("DROP TABLE dbo.source_table")
+        onetl_conn.execute("DROP TABLE IF EXISTS dbo.source_table")
 
     with suppress(Exception):
-        onetl_conn.execute("DROP TABLE dbo.target_table")
+        onetl_conn.execute("DROP TABLE IF EXISTS dbo.target_table")
 
     def fill_with_data(df: DataFrame):
         logger.info("START PREPARE MSSQL")
@@ -81,10 +81,10 @@ def prepare_mssql(
     yield onetl_conn, fill_with_data
 
     with suppress(Exception):
-        onetl_conn.execute("DROP TABLE dbo.source_table")
+        onetl_conn.execute("DROP TABLE IF EXISTS dbo.source_table")
 
     with suppress(Exception):
-        onetl_conn.execute("DROP TABLE dbo.target_table")
+        onetl_conn.execute("DROP TABLE IF EXISTS dbo.target_table")
 
 
 @pytest_asyncio.fixture
