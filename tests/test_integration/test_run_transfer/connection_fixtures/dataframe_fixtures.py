@@ -40,7 +40,7 @@ def init_df_with_mixed_column_naming(init_df: DataFrame) -> DataFrame:
         init_df.ID.alias("Id"),
         init_df.PHONE_NUMBER.alias("Phone Number"),
         init_df.REGION.alias("region"),
-        init_df.NUMBER.alias("NUMBER"),
+        init_df.NUMBER,
         init_df.BIRTH_DATE.alias("birth_DATE"),
         init_df.REGISTERED_AT.alias("Registered At"),
         init_df.ACCOUNT_BALANCE.alias("account_balance"),
