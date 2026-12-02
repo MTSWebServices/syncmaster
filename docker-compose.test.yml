@@ -281,7 +281,7 @@ services:
       test: [CMD-SHELL, ls -lsah /var/opt/mssql/data/syncmaster.mdf]
       interval: 10s
       timeout: 5s
-      retries: 5
+      retries: 10
     profiles: [mssql, all]
 
   test-mysql:
