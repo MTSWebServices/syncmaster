@@ -278,7 +278,7 @@ services:
     healthcheck:
       # Container is healthy only when database is created
       # TODO: replace with SELECT after fixing sqlcmd location: https://github.com/microsoft/mssql-docker/issues/892
-      test: [CMD-SHELL, ls -lsah /var/opt/mssql/data/onetl.mdf]
+      test: [CMD-SHELL, ls -lsah /var/opt/mssql/data/syncmaster.mdf]
       interval: 10s
       timeout: 5s
       retries: 5
