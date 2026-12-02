@@ -9,7 +9,7 @@ services:
     ports:
       - 127.0.0.1:5432:5432
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      - postgres_data:/var/lib/postgresql/data:rw
     healthcheck:
       test: [CMD-SHELL, 'pg_isready -d $${POSTGRES_DB} -U $${POSTGRES_USER}']
       start_period: 5s
@@ -26,7 +26,7 @@ services:
       target: prod
     entrypoint: [python, -m, syncmaster.db.migrations, upgrade, head]
     volumes:
-      - ./config.docker.yml:/app/config.yml
+      - ./config.docker.yml:/app/config.yml:ro
     depends_on:
       db:
         condition: service_healthy
@@ -37,7 +37,7 @@ services:
     ports:
       - 127.0.0.1:5672:5672
     volumes:
-      - rabbitmq_data:/var/lib/rabbitmq
+      - rabbitmq_data:/var/lib/rabbitmq:rw
     healthcheck:
       test: rabbitmq-diagnostics -q ping
       start_period: 5s
@@ -62,7 +62,7 @@ services:
     tmpfs:
       - /tmp/prometheus-metrics:mode=1777
     volumes:
-      - ./config.docker.yml:/app/config.yml
+      - ./config.docker.yml:/app/config.yml:ro
     depends_on:
       db:
         condition: service_healthy
@@ -84,7 +84,7 @@ services:
       target: prod
     command: worker --events --queues 123-test_queue  # Queue.slug must be created in advance!
     volumes:
-      - ./config.docker.yml:/app/config.yml
+      - ./config.docker.yml:/app/config.yml:ro
     depends_on:
       db:
         condition: service_healthy
@@ -104,7 +104,7 @@ services:
       context: .
       target: prod
     volumes:
-      - ./config.docker.yml:/app/config.yml
+      - ./config.docker.yml:/app/config.yml:ro
     depends_on:
       db:
         condition: service_healthy
@@ -120,7 +120,7 @@ services:
     image: mtsrus/syncmaster-ui:${VERSION:-develop}
     restart: unless-stopped
     volumes:
-      - ./config.docker.yml:/app/config.yml
+      - ./config.docker.yml:/app/config.yml:ro
     ports:
       - 127.0.0.1:3000:3000
     depends_on:

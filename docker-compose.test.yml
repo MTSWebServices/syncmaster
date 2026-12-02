@@ -10,7 +10,7 @@ services:
     ports:
       - 127.0.0.1:5432:5432
     volumes:
-      - postgres_test_data:/var/lib/postgresql/data
+      - postgres_test_data:/var/lib/postgresql/data:rw
     healthcheck:
       test: [CMD-SHELL, 'pg_isready -d $${POSTGRES_DB} -U $${POSTGRES_USER}']
       start_period: 5s
@@ -24,7 +24,7 @@ services:
     ports:
       - 127.0.0.1:5672:5672
     volumes:
-      - rabbitmq_test_data:/var/lib/rabbitmq
+      - rabbitmq_test_data:/var/lib/rabbitmq:rw
     healthcheck:
       test: rabbitmq-diagnostics -q ping
       start_period: 5s
@@ -42,9 +42,9 @@ services:
       context: .
       target: test
     volumes:
-      - ./config.docker.yml:/app/config.yml
-      - ./syncmaster:/app/syncmaster
-      - ./tests:/app/tests
+      - ./config.docker.yml:/app/config.yml:ro
+      - ./syncmaster:/app/syncmaster:ro
+      - ./tests:/app/tests:ro
     entrypoint: [python, -m, syncmaster.db.migrations, upgrade, head]
     depends_on:
       db:
@@ -60,12 +60,12 @@ services:
     ports:
       - 127.0.0.1:8000:8000
     volumes:
-      - ./config.docker.yml:/app/config.yml
-      - ./syncmaster:/app/syncmaster
-      - ./docs/_static:/app/mddocs/docs/_static
-      - ./reports:/app/reports
-      - ./tests:/app/tests
-      - ./pyproject.toml:/app/pyproject.toml
+      - ./config.docker.yml:/app/config.yml:ro
+      - ./syncmaster:/app/syncmaster:ro
+      - ./docs/_static:/app/mddocs/docs/_static:ro
+      - ./reports:/app/reports:rw
+      - ./tests:/app/tests:ro
+      - ./pyproject.toml:/app/pyproject.toml:ro
     depends_on:
       db:
         condition: service_healthy
@@ -83,11 +83,11 @@ services:
       context: .
       target: test
     volumes:
-      - ./config.docker.yml:/app/config.yml
-      - ./syncmaster:/app/syncmaster
-      - ./tests:/app/tests
-      - ./reports:/app/reports
-      - ./pyproject.toml:/app/pyproject.toml
+      - ./config.docker.yml:/app/config.yml:ro
+      - ./syncmaster:/app/syncmaster:ro
+      - ./tests:/app/tests:ro
+      - ./reports:/app/reports:rw
+      - ./pyproject.toml:/app/pyproject.toml:ro
     depends_on:
       db:
         condition: service_healthy
@@ -111,11 +111,11 @@ services:
       # CI runs tests in the worker container, so we need to turn off interaction with static files for it
       - SYNCMASTER__SERVER__STATIC_FILES__ENABLED=false
     volumes:
-      - ./config.docker.yml:/app/config.yml
-      - ./syncmaster:/app/syncmaster
-      - ./reports:/app/reports
-      - ./tests:/app/tests
-      - ./pyproject.toml:/app/pyproject.toml
+      - ./config.docker.yml:/app/config.yml:ro
+      - ./syncmaster:/app/syncmaster:ro
+      - ./reports:/app/reports:rw
+      - ./tests:/app/tests:ro
+      - ./pyproject.toml:/app/pyproject.toml:ro
     depends_on:
       db:
         condition: service_healthy
@@ -159,7 +159,7 @@ services:
     ports:
       - 127.0.0.1:5434:5432
     volumes:
-      - horizon_test_data:/var/lib/postgresql/data
+      - horizon_test_data:/var/lib/postgresql/data:rw
     healthcheck:
       test: [CMD-SHELL, 'pg_isready -d $${POSTGRES_DB} -U $${POSTGRES_USER}']
       start_period: 5s
@@ -198,11 +198,10 @@ services:
       - 127.0.0.1:9010:9000
       - 127.0.0.1:9011:9001
     healthcheck:
-      test: curl -f http://localhost:9000/minio/health/live
-      start_period: 5s
-      interval: 30s
+      test: [CMD-SHELL, curl --silent --show-error --fail http://localhost:9000/minio/health/live]
+      interval: 10s
       timeout: 5s
-      retries: 3
+      retries: 10
     profiles: [s3, iceberg, all]
 
   test-iceberg-rest:
@@ -234,6 +233,12 @@ services:
       ORACLE_PASSWORD: 123AdminUserForTests@!
       APP_USER: syncmaster
       APP_USER_PASSWORD: 123UsedForTestOnly@!
+    healthcheck:
+      test: [CMD, healthcheck.sh]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    platform: linux/amd64
     profiles: [oracle, all]
 
   test-clickhouse:
@@ -248,6 +253,13 @@ services:
     ports:
       - 127.0.0.1:8123:8123
       - 127.0.0.1:9001:9000
+    sysctls:
+      - net.ipv6.conf.all.disable_ipv6=1
+    healthcheck:
+      test: [CMD-SHELL, 'wget --quiet --no-verbose --tries=1 --spider --header "X-ClickHouse-User: $$CLICKHOUSE_USER" --header "X-ClickHouse-Key: $$CLICKHOUSE_PASSWORD" "http://localhost:8123/?query=SELECT%201&database=$$CLICKHOUSE_DB" || exit 1']
+      interval: 10s
+      timeout: 5s
+      retries: 10
     profiles: [clickhouse, all]
 
   test-mssql:
@@ -260,9 +272,16 @@ services:
     ports:
       - 127.0.0.1:1433:1433
     volumes:
-      - ./docker/mssql/:/usr/config/
+      - ./docker/mssql/:/usr/config/:ro
     entrypoint: [/usr/config/entrypoint.sh]
     platform: linux/amd64
+    healthcheck:
+      # Container is healthy only when database is created
+      # TODO: replace with SELECT after fixing sqlcmd location: https://github.com/microsoft/mssql-docker/issues/892
+      test: [CMD-SHELL, ls -lsah /var/opt/mssql/data/onetl.mdf]
+      interval: 10s
+      timeout: 5s
+      retries: 5
     profiles: [mssql, all]
 
   test-mysql:
@@ -277,6 +296,11 @@ services:
     ports:
       - 127.0.0.1:3306:3306
     platform: linux/amd64
+    healthcheck:
+      test: [CMD-SHELL, /usr/bin/mysql --user=root --password="$$MYSQL_ROOT_PASSWORD" --execute "SHOW DATABASES;"]
+      interval: 2s
+      timeout: 20s
+      retries: 10
     profiles: [mysql, all]
 
   metastore-hive:
@@ -308,7 +332,7 @@ services:
     ports:
       - 127.0.0.1:8080:8080
     volumes:
-      - keycloak_data:/opt/keycloak/data
+      - keycloak_data:/opt/keycloak/data:rw
     profiles: [keycloak, all]
 
   test-hive:
@@ -369,7 +393,12 @@ services:
       - 127.0.0.1:2121:21
       - 127.0.0.1:30000-30010:30000-30010
     volumes:
-      - ./docker/ftp/on_post_init.sh:/sources/ftp/eventscripts/on_post_init.sh
+      - ./docker/ftp/on_post_init.sh:/sources/ftp/eventscripts/on_post_init.sh:ro
+    healthcheck:
+      test: [CMD-SHELL, curl --silent --show-error --fail -u "$$APP_USER_NAME:$$APP_USER_PASSWD" ftp://localhost:21]
+      interval: 10s
+      timeout: 5s
+      retries: 10
     profiles: [ftp, all]
 
   test-ftps:
@@ -388,7 +417,12 @@ services:
       - 127.0.0.1:2122:21
       - 127.0.0.1:30020-30030:30020-30030
     volumes:
-      - ./docker/ftp/on_post_init.sh:/sources/ftps/eventscripts/on_post_init.sh
+      - ./docker/ftp/on_post_init.sh:/sources/ftps/eventscripts/on_post_init.sh:ro
+    healthcheck:
+      test: [CMD-SHELL, curl --silent --show-error --fail --ftp-ssl -k -u "$$APP_USER_NAME:$$APP_USER_PASSWD" ftp://localhost:21]
+      interval: 10s
+      timeout: 5s
+      retries: 10
     profiles: [ftps, all]
 
   test-samba:
@@ -400,8 +434,9 @@ services:
     environment:
       TZ: UTC
     volumes:
-      - ./docker/samba/custom_entrypoint.sh:/custom_entrypoint.sh
+      - ./docker/samba/custom_entrypoint.sh:/custom_entrypoint.sh:ro
     entrypoint: [/custom_entrypoint.sh]
+    # healthcheck is defined in image
     profiles: [samba, all]
 
   test-webdav:
@@ -417,7 +452,12 @@ services:
       - 127.0.0.1:8010:80
     volumes:
       # Remove after https://github.com/chonjay21/docker-webdav/pull/3
-      - ./docker/webdav/on_post_init.sh:/sources/webdav/eventscripts/on_post_init.sh
+      - ./docker/webdav/on_post_init.sh:/sources/webdav/eventscripts/on_post_init.sh:ro
+    healthcheck:
+      test: [CMD-SHELL, curl --silent --show-error --fail -u "$$APP_USER_NAME:$$APP_USER_PASSWD" -k http://localhost:80]
+      interval: 10s
+      timeout: 5s
+      retries: 10
     profiles: [webdav, all]
 
 volumes:
