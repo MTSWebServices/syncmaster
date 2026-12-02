@@ -69,12 +69,12 @@ def prepare_postgres(
         db_writer = DBWriter(
             connection=onetl_conn,
             target="public.source_table",
-            options=Postgres.WriteOptions(if_exists="append"),
         )
         db_writer.run(df)
         logger.info("END PREPARE POSTGRES")
 
     yield onetl_conn, fill_with_data
+
     onetl_conn.execute("DROP TABLE IF EXISTS public.source_table")
     onetl_conn.execute("DROP TABLE IF EXISTS public.target_table")
 

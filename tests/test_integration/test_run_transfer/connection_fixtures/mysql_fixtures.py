@@ -1,6 +1,5 @@
 import logging
 import secrets
-from contextlib import suppress
 
 import pytest
 import pytest_asyncio
@@ -63,11 +62,8 @@ def prepare_mysql(
         spark=spark,
     ).check()
 
-    with suppress(Exception):
-        onetl_conn.execute(f"DROP TABLE IF EXISTS {mysql.database_name}.source_table")
-
-    with suppress(Exception):
-        onetl_conn.execute(f"DROP TABLE IF EXISTS {mysql.database_name}.target_table")
+    onetl_conn.execute(f"DROP TABLE IF EXISTS {mysql.database_name}.source_table")
+    onetl_conn.execute(f"DROP TABLE IF EXISTS {mysql.database_name}.target_table")
 
     def fill_with_data(df: DataFrame):
         logger.info("START PREPARE MYSQL")
@@ -80,11 +76,8 @@ def prepare_mysql(
 
     yield onetl_conn, fill_with_data
 
-    with suppress(Exception):
-        onetl_conn.execute(f"DROP TABLE IF EXISTS {mysql.database_name}.source_table")
-
-    with suppress(Exception):
-        onetl_conn.execute(f"DROP TABLE IF EXISTS {mysql.database_name}.target_table")
+    onetl_conn.execute(f"DROP TABLE IF EXISTS {mysql.database_name}.source_table")
+    onetl_conn.execute(f"DROP TABLE IF EXISTS {mysql.database_name}.target_table")
 
 
 @pytest_asyncio.fixture
