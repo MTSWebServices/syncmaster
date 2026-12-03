@@ -94,7 +94,6 @@ RUN --mount=type=cache,target=/root/.ivy2 \
 
 FROM base AS prod
 
-# place python dependencies after .ivy2 because the latter are twice as heavy
 COPY --link --from=builder /app/.venv/ /app/.venv/
 
 # using --link to make ~/.ivy2 a separated layer in docker image, not based on previous layers
