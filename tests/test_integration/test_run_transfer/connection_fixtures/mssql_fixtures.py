@@ -1,6 +1,5 @@
 import logging
 import secrets
-from contextlib import suppress
 
 import pytest
 import pytest_asyncio
@@ -63,11 +62,9 @@ def prepare_mssql(
         extra={"trustServerCertificate": "true"},
         spark=spark,
     ).check()
-    with suppress(Exception):
-        onetl_conn.execute("DROP TABLE IF EXISTS dbo.source_table")
 
-    with suppress(Exception):
-        onetl_conn.execute("DROP TABLE IF EXISTS dbo.target_table")
+    onetl_conn.execute("DROP TABLE IF EXISTS dbo.source_table")
+    onetl_conn.execute("DROP TABLE IF EXISTS dbo.target_table")
 
     def fill_with_data(df: DataFrame):
         logger.info("START PREPARE MSSQL")
@@ -80,11 +77,8 @@ def prepare_mssql(
 
     yield onetl_conn, fill_with_data
 
-    with suppress(Exception):
-        onetl_conn.execute("DROP TABLE IF EXISTS dbo.source_table")
-
-    with suppress(Exception):
-        onetl_conn.execute("DROP TABLE IF EXISTS dbo.target_table")
+    onetl_conn.execute("DROP TABLE IF EXISTS dbo.source_table")
+    onetl_conn.execute("DROP TABLE IF EXISTS dbo.target_table")
 
 
 @pytest_asyncio.fixture
